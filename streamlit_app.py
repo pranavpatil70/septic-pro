@@ -31,7 +31,12 @@ st.set_page_config(
 
 # Initialize session state
 if 'db' not in st.session_state:
-    st.session_state.db = SupabaseDB()
+    try:
+        st.session_state.db = SupabaseDB()
+    except Exception as e:
+        st.error("**Supabase connection failed.** Make sure `SUPABASE_URL` and `SUPABASE_KEY` are set in your Streamlit Cloud Secrets (App Settings → Secrets).")
+        st.code(str(e))
+        st.stop()
 if 'engine' not in st.session_state:
     st.session_state.engine = EmailEngine(st.session_state.db)
 if 'tracker' not in st.session_state:
